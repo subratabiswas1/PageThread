@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Supabase Guestbook</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        background-color: #f4f4f9;
+        color: #333;
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+      }
+      .container {
+        width: 100%;
+        max-width: 500px;
+        background: white;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        text-align: left;
+        color: #4a4a4a;
+        margin: 0;
+      }
+      .greeting-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      #greeting {
+        margin: 0;
+        font-size: 20px;
+      }
+      #change-name {
+        background: linear-gradient(180deg, #6c63ff, #574fcf);
+        color: #fff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        box-shadow: 0 6px 14px rgba(92, 80, 255, 0.18);
+        font-size: 13px;
+      }
+      #change-name:hover {
+        transform: translateY(-1px);
+      }
+      #comment-form {
+        display: flex;
+        margin-bottom: 20px;
+      }
+      #comment-input {
+        flex-grow: 1;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 16px;
+      }
+      #comment-input:focus {
+        outline: none;
+        border-color: #6c63ff;
+      }
+      #comment-form button {
+        padding: 10px 20px;
+        margin-left: 10px;
+        border: none;
+        background-color: #6c63ff;
+        color: white;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.2s;
+      }
+      #comment-form button:hover {
+        background-color: #574fcf;
+      }
+      #comments-list {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+      }
+      /* comment list items: card-like with subtle shadow and avatar */
+      #comments-list li {
+        background: linear-gradient(180deg, #ffffff, #fbfbff);
+        padding: 14px 16px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        border: 1px solid rgba(20, 20, 40, 0.04);
+        box-shadow: 0 6px 18px rgba(28, 24, 60, 0.04);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #6c63ff, #574fcf);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+      .comment-content {
+        flex: 1;
+      }
+      .comment-text {
+        margin: 0 0 8px 0;
+        font-size: 15px;
+        line-height: 1.4;
+        color: #222;
+      }
+      .comment-date {
+        font-size: 12px;
+        color: #8a8a9b;
+      }
+      .comment-author {
+        position: absolute;
+        right: 10px;
+        bottom: 8px;
+        font-size: 11px;
+        color: #6b6b7a;
+        opacity: 0.95;
+      }
+      .comment-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+      }
+      .like-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.03);
+        font-size: 13px;
+        color: #444;
+        border: none;
+        cursor: pointer;
+      }
+      .like-btn.liked {
+        background: linear-gradient(90deg, #ff758c, #ff9da4);
+        color: white;
+      }
+      #comments-list li:hover {
+        transform: translateY(-4px);
+        transition: transform 160ms ease;
+      }
+      /* modal styles */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+      }
+      .modal {
+        background: white;
+        padding: 18px;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 360px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      }
+      .modal input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        margin-bottom: 10px;
+      }
+      .modal .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .modal .actions button {
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+      }
+      .modal .actions .cancel {
+        background: #e6e6e6;
+      }
+      .modal .actions .save {
+        background: #6c63ff;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="greeting-container">
+        <h1 id="greeting">Hi, <span id="greeting-name">Anonymous</span></h1>
+        <button id="change-name" title="Change anonymous name">
+          ✏️ Change
+        </button>
+      </div>
+      <form id="comment-form">
+        <input
+          type="text"
+          id="comment-input"
+          placeholder="Leave a comment..."
+          autocomplete="off"
+        />
+        <button type="submit">Send</button>
+      </form>
+      <ul id="comments-list"></ul>
+    </div>
+
+    <!-- In-panel modal for entering anonymous name -->
+    <div
+      id="name-modal-overlay"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal" role="document">
+        <div>
+          <label for="name-input"
+            ><strong>Choose an anonymous display name</strong></label
+          >
+          <input id="name-input" type="text" placeholder="e.g. Guest123" />
+        </div>
+        <div class="actions">
+          <button class="cancel" id="name-cancel">Cancel</button>
+          <button class="save" id="name-save">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Load the Supabase UMD from vendor (provides window.supabase) and then the module -->
+    <script src="vendor/supabase/umd/supabase.umd.js"></script>
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

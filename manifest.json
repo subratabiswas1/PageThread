@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Supabase Guestbook",
+  "version": "1.0",
+  "description": "A guestbook extension powered by Supabase.",
+  "permissions": ["sidePanel", "activeTab"],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Open Guestbook"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
