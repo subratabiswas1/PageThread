@@ -88,5 +88,3 @@ Contributions are welcome! Feel free to fork the repo, open issues, or submit PR
 
 **Subrata Biswas**
 [GitHub](https://github.com/subratabiswas1) | [LinkedIn](#)
-
-```
