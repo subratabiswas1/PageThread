@@ -1,4 +1,4 @@
-# 🧵 PageThread - Social Commentary Chrome Extension
+# 🧵 Social Commentary Chrome Extension
 
 PageThread is a **Chrome extension** that adds a **social commentary layer** on any webpage, enabling users to share thoughts, vote, and engage in discussions without leaving the site.  
 
